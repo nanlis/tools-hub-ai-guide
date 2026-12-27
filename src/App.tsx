@@ -1,16 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
-import type { CSSProperties, MouseEvent } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
+import {flushSync} from "react-dom";
 
 type CategoryId =
   "chat" | "image" | "video" | "audio" | "code" | "office" | "ppt" | "agent";
 
-type Category = {
-  id: CategoryId;
-  icon: string;
-  name: string;
-  count: number;
-};
+
 
 type Tool = {
   id: number;
@@ -24,18 +19,6 @@ type Tool = {
   tags: string[];
   isNew?: boolean;
 };
-
-const categories: Category[] = [
-  { id: "chat", icon: "聊", name: "AI 对话", count: 9 },
-  { id: "image", icon: "图", name: "AI 绘图", count: 8 },
-  { id: "video", icon: "影", name: "AI 视频", count: 7 },
-  { id: "audio", icon: "声", name: "AI 音乐 & 语音", count: 5 },
-  { id: "code", icon: "码", name: "AI 编程", count: 7 },
-  { id: "office", icon: "搜", name: "AI 搜索 & 办公", count: 6 },
-  { id: "ppt", icon: "写", name: "AI 写作 & PPT", count: 5 },
-  { id: "agent", icon: "智", name: "AI Agent", count: 5 },
-];
-
 const tools: Tool[] = [
   {
     id: 1,
@@ -393,18 +376,6 @@ const tools: Tool[] = [
   },
 ];
 
-const scenarioShortcuts = [
-  { label: "做短视频", query: "视频" },
-  { label: "写代码", query: "代码" },
-  { label: "做 PPT", query: "PPT" },
-  { label: "查资料", query: "搜索" },
-  { label: "做配音", query: "配音" },
-  { label: "搭 Agent", query: "Agent" },
-];
-
-const priceOptions = ["全部", "免费", "免费增值", "付费"] as const;
-type PriceOption = (typeof priceOptions)[number];
-
 const gufengGallery = [
   { src: "gufeng-gallery-01.jpg", title: "雨巷执伞", tone: "冷青夜景" },
   { src: "gufeng-gallery-02.jpg", title: "案前执笔", tone: "书房光影" },
@@ -414,14 +385,6 @@ const gufengGallery = [
   { src: "gufeng-gallery-06.jpg", title: "庭院静坐", tone: "浅蓝纱衣" },
   { src: "gufeng-gallery-07.jpg", title: "石阶青衫", tone: "莫兰迪绿" },
   { src: "gufeng-gallery-08.jpg", title: "雪夜红衣", tone: "红白对比" },
-];
-
-const heroSlides = [
-  "gufeng-hero.jpg",
-  "gufeng-gallery-01.jpg",
-  "gufeng-gallery-03.jpg",
-  "gufeng-gallery-05.jpg",
-  "gufeng-gallery-07.jpg",
 ];
 
 type HeroVideo = {
@@ -494,39 +457,6 @@ const heroVideos: HeroVideo[] = [
   { src: "mountain-qin.mp4", label: "云海抚琴", tone: "东方意境" },
 ];
 const heroVideoBase = "/hero-videos";
-const gufengBase = "/gufeng";
-const profileBase = "/profile";
-
-const homeStats = [
-  { value: "281万+", label: "内容曝光" },
-  { value: "12.5万+", label: "内容互动" },
-  { value: "9015", label: "内容收藏" },
-  { value: "1231", label: "新增关注" },
-];
-
-const homeEntries = [
-  {
-    title: "AI 视觉生产",
-    text: "古风人像、品牌封面、短视频镜头和提示词拆解。",
-    href: "#visual-lab",
-  },
-  {
-    title: "工具实测",
-    text: "按场景整理工具，并标出已进入工作流的选择。",
-    href: "#tools",
-  },
-  {
-    title: "Prompt / SOP",
-    text: "把普通人能复用的步骤整理成卡片和案例。",
-    href: "#cases",
-  },
-  {
-    title: "商业案例拆解",
-    text: "从爆款内容、平台变化和成本结构里找机会。",
-    href: "#cases",
-  },
-];
-
 const workflows = [
   {
     title: "Seedance 2.0 视频工作流",
@@ -584,103 +514,7 @@ const proofCards = [
   },
 ];
 
-const workflowToolNames = new Set(workflows.flatMap((item) => item.tools));
-
-type EvidenceTier = "亲自实测" | "工作流采用" | "官方能力" | "待复核";
-
-const toolEvidence: Partial<
-  Record<
-    string,
-    {
-      tier: EvidenceTier;
-      workflow: string;
-      step: string;
-      strength: string;
-      limitation: string;
-      verified: string;
-      source: string;
-    }
-  >
-> = {
-  Midjourney: {
-    tier: "工作流采用",
-    workflow: "Seedance 2.0 视频工作流",
-    step: "建立角色与镜头的视觉参考",
-    strength: "风格探索和画面完成度高",
-    limitation: "需要额外控制跨镜头一致性",
-    verified: "2026 年 7 月",
-    source: workflows[0].tweetUrl,
-  },
-  Kling: {
-    tier: "工作流采用",
-    workflow: "Seedance 2.0 视频工作流",
-    step: "生成和延展视频镜头",
-    strength: "适合生成具有运动感的短视频镜头",
-    limitation: "复杂动作仍需要多轮筛选",
-    verified: "2026 年 7 月",
-    source: workflows[0].tweetUrl,
-  },
-  Runway: {
-    tier: "工作流采用",
-    workflow: "Seedance 2.0 视频工作流",
-    step: "成片调整与视频编辑",
-    strength: "生成与编辑工具集中在同一套流程",
-    limitation: "高频使用需要关注额度与成本",
-    verified: "2026 年 7 月",
-    source: workflows[0].tweetUrl,
-  },
-  ElevenLabs: {
-    tier: "工作流采用",
-    workflow: "Seedance 2.0 视频工作流",
-    step: "配音与声音补充",
-    strength: "语音自然度和音色选择丰富",
-    limitation: "克隆音色前需要确认授权范围",
-    verified: "2026 年 7 月",
-    source: workflows[0].tweetUrl,
-  },
-  Claude: {
-    tier: "工作流采用",
-    workflow: "Open Design + Codex",
-    step: "分析参考、整理结构和交付说明",
-    strength: "适合长上下文与结构化协作",
-    limitation: "视觉判断仍需在真实页面复核",
-    verified: "2026 年 7 月",
-    source: workflows[1].tweetUrl,
-  },
-  Cursor: {
-    tier: "工作流采用",
-    workflow: "Open Design + Codex",
-    step: "在代码库中实现与调整界面",
-    strength: "适合结合代码上下文连续修改",
-    limitation: "生成结果仍需要构建与浏览器验证",
-    verified: "2026 年 7 月",
-    source: workflows[1].tweetUrl,
-  },
-  Perplexity: {
-    tier: "工作流采用",
-    workflow: "普通人 SOP / Open Design + Codex",
-    step: "查找资料与追溯来源",
-    strength: "回答能够附带来源入口",
-    limitation: "关键结论仍应回到一手信源核对",
-    verified: "2026 年 7 月",
-    source: workflows[2].tweetUrl,
-  },
-};
-
 function App() {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<CategoryId | "全部">("全部");
-  const [price, setPrice] = useState<PriceOption>("全部");
-  const [sort, setSort] = useState("推荐");
-  const [favorites, setFavorites] = useState<number[]>(() => {
-    try {
-      const saved = localStorage.getItem("soran-tool-favorites");
-      return saved ? (JSON.parse(saved) as number[]) : [1, 19];
-    } catch {
-      return [1, 19];
-    }
-  });
-  const [showAllTools, setShowAllTools] = useState(false);
   const [activeVideo, setActiveVideo] = useState(0);
   const [shouldLoadHeroVideo, setShouldLoadHeroVideo] = useState(false);
   const [isPortraitViewport, setIsPortraitViewport] = useState(
@@ -688,12 +522,6 @@ function App() {
       typeof window !== "undefined" &&
       window.matchMedia("(orientation: portrait)").matches,
   );
-  const [previewImage, setPreviewImage] = useState<{
-    src: string;
-    title: string;
-    tone: string;
-  } | null>(null);
-
   useEffect(() => {
     const orientation = window.matchMedia("(orientation: portrait)");
     const updateOrientation = () => setIsPortraitViewport(orientation.matches);
@@ -729,91 +557,8 @@ function App() {
     return () => window.clearTimeout(timeoutHandle);
   }, []);
 
-  const visibleTools = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-
-    return tools
-      .filter((tool) => category === "全部" || tool.category === category)
-      .filter((tool) => price === "全部" || tool.price === price)
-      .filter((tool) => {
-        if (!normalized) return true;
-        return [tool.name, tool.tagline, tool.description, ...tool.tags]
-          .join(" ")
-          .toLowerCase()
-          .includes(normalized);
-      })
-      .sort((a, b) => {
-        if (sort === "最新")
-          return Number(b.isNew) - Number(a.isNew) || b.id - a.id;
-        return a.id - b.id;
-      });
-  }, [category, price, query, sort]);
-
-  const shownCategories =
-    category === "全部"
-      ? categories
-      : categories.filter((item) => item.id === category);
-  const groupedTools = shownCategories
-    .map((item) => ({
-      ...item,
-      tools: visibleTools.filter((tool) => tool.category === item.id),
-    }))
-    .filter((item) => item.tools.length > 0);
-  const isFocusedToolView =
-    category !== "全部" || price !== "全部" || query.trim().length > 0;
-  const displayedGroupedTools =
-    showAllTools || isFocusedToolView
-      ? groupedTools
-      : groupedTools
-          .map((item) => ({ ...item, tools: item.tools.slice(0, 3) }))
-          .filter((item) => item.tools.length > 0);
-  const commonlyUsedTools = tools
-    .filter((tool) => workflowToolNames.has(tool.name))
-    .slice(0, 6);
-  const newTools = tools.filter((tool) => tool.isNew);
-
-  useEffect(() => {
-    localStorage.setItem("soran-tool-favorites", JSON.stringify(favorites));
-  }, [favorites]);
-
-  function toggleFavorite(id: number) {
-    setFavorites((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id],
-    );
-  }
-
-  function clearToolFilters() {
-    setQuery("");
-    setCategory("全部");
-    setPrice("全部");
-    setSort("推荐");
-  }
-
   function showNextVideo() {
     setActiveVideo((current) => (current + 1) % heroVideos.length);
-  }
-
-  function moveMagnifier(event: MouseEvent<HTMLElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * 100;
-    const y = ((event.clientY - rect.top) / rect.height) * 100;
-    event.currentTarget.style.setProperty("--mx", `${x}%`);
-    event.currentTarget.style.setProperty("--my", `${y}%`);
-  }
-
-  function zoomStyle(src: string) {
-    return { "--zoom-image": `url("${gufengBase}/${src}")` } as CSSProperties;
-  }
-
-  function applyWorkflow(workflow: (typeof workflows)[number]) {
-    setShowAllTools(true);
-    setCategory(workflow.category);
-    setQuery(workflow.query);
-    document
-      .getElementById("tools")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   const activeHeroVideo = heroVideos[activeVideo];
@@ -903,558 +648,86 @@ function App() {
           ↓
         </a>
       </section>
-
-      <div className="shell" id="top">
-        <nav className="page-nav" aria-label="页面目录">
-          <a href="#top">关于</a>
-          <a href="#cases">工作流</a>
-          <a href="#visual-lab">视觉样本</a>
-          <a href="#proof">内容表现</a>
-          <a href="#tools">工具索引</a>
-        </nav>
-        <section className="home-overview" aria-label="Soran 个人站首页概览">
-          <div className="home-copy">
-            <p className="eyebrow">01 / 关于 Soran</p>
-            <h2>把跑通的 AI 工作流，整理成人人能复用的方法库</h2>
-            <p>
-              这里沉淀 X 上验证过的内容、视觉实验、工具选择和 SOP，让经验不只停在一条帖子里。
-            </p>
-            <p className="brand-principle">
-              我只保留三类东西：跑通过的、能复用的、值得再次使用的。
-            </p>
-          </div>
-          <div className="home-stats">
-            <p className="stats-period">近 12 个月内容表现</p>
-            {homeStats.map((item) => (
-              <div className="home-stat" key={item.label}>
-                <strong>{item.value}</strong>
-                <span>{item.label}</span>
-              </div>
-            ))}
-            <p className="data-updated">数据更新于 2026 年 7 月</p>
-          </div>
-          <div className="home-entry-grid">
-            {homeEntries.map((item) => (
-              <a className="home-entry" href={item.href} key={item.title}>
-                <strong>{item.title}</strong>
-                <span>{item.text}</span>
-              </a>
-            ))}
-          </div>
-          <div className="home-profile" aria-label="Soran 账号资料">
-            <img
-              className="profile-avatar"
-              src={`${profileBase}/soran-avatar.jpg`}
-              alt="Soran 头像"
-              loading="lazy"
-              decoding="async"
-            />
-            <div className="profile-copy">
-              <p className="eyebrow">X / 账号数据</p>
-              <h2>
-                Soran
-                <span>已认证</span>
-              </h2>
-              <p className="profile-handle">@Soranlan</p>
-            </div>
-            <div className="profile-actions">
-              <div>
-                <strong>5352</strong>
-                <span>关注者</span>
-              </div>
-              <div>
-                <strong>337</strong>
-                <span>正在关注</span>
-              </div>
-              <div>
-                <strong>9062</strong>
-                <span>帖子</span>
-              </div>
-              <a href="https://x.com/Soranlan" target="_blank" rel="noreferrer">
-                打开 X 主页
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section
-          className="workflow-section"
-          aria-label="精选 AI 创作工作流"
-          id="cases"
-        >
-          <div className="section-title workflow-title">
-            <div>
-              <p className="eyebrow">02 / 代表工作流</p>
-              <h2>三条最能代表 Soran 的工作流</h2>
-            </div>
-            <em>{workflows.length}</em>
-          </div>
-          <div className="workflow-grid">
-            {workflows.map((workflow, index) => (
-              <article className="workflow-card" key={workflow.title}>
-                <div className="workflow-card-head">
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <em>{workflow.tag}</em>
-                </div>
-                <h3>{workflow.title}</h3>
-                <p>{workflow.text}</p>
-                <div className="workflow-tools">
-                  {workflow.tools.map((tool) => (
-                    <span key={tool}>{tool}</span>
-                  ))}
-                </div>
-                <div className="workflow-actions">
-                  <span className="workflow-status">
-                    {index === 0 ? "站内框架已上线" : "完整 SOP 整理中"}
-                  </span>
-                  {index === 0 ? (
-                    <a className="workflow-detail-link" href="#seedance-sop">
-                      查看站内框架
-                    </a>
-                  ) : null}
-                  <a href={workflow.tweetUrl} target="_blank" rel="noreferrer">
-                    先查看原推文
-                  </a>
-                  <button type="button" onClick={() => applyWorkflow(workflow)}>
-                    筛选工具
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-          <details className="sop-panel" id="seedance-sop">
-            <summary>Seedance 2.0 视频工作流 · 站内框架</summary>
-            <div className="sop-content">
-              <div>
-                <span>01</span>
-                <strong>确定主题与镜头目标</strong>
-                <p>先明确短片主题、画面气质和每个镜头需要表达的内容。</p>
-              </div>
-              <div>
-                <span>02</span>
-                <strong>建立角色与视觉参考</strong>
-                <p>准备角色和风格参考，作为后续检查跨镜头一致性的基准。</p>
-              </div>
-              <div>
-                <span>03</span>
-                <strong>生成候选镜头</strong>
-                <p>围绕同一目标生成多个版本，不把第一次结果直接当作成片。</p>
-              </div>
-              <div>
-                <span>04</span>
-                <strong>筛选并整理成片</strong>
-                <p>按角色一致性、动作可读性和镜头衔接筛选，再补充声音与编辑。</p>
-              </div>
-            </div>
-            <p className="sop-note">
-              当前公开的是可复用框架；具体参数与案例仍以原推文为证据，核实后继续补充。
-            </p>
-          </details>
-        </section>
-
-        <section className="visual-showcase" id="visual-lab">
-          <section className="gufeng-feature">
-            <div className="gufeng-copy">
-              <p className="eyebrow">03 / 视觉样本</p>
-              <h2>AI 视觉风格样本库</h2>
-              <p>
-                古风人像、封面风格、短视频镜头和提示词灵感，是这个个人站最有辨识度的视觉资产。
-              </p>
-              <div className="gufeng-tags">
-                <span>古风人像</span>
-                <span>蓝绿色</span>
-                <span>毛玻璃质感</span>
-              </div>
-            </div>
-            <div className="gufeng-media">
-              <div className="hero-slideshow" aria-label="古风人像动态图片秀">
-                {heroSlides.map((slide, index) => (
-                  <img
-                    src={`/gufeng/${slide}`}
-                    alt={index === 0 ? "古风人像主视觉" : ""}
-                    aria-hidden={index === 0 ? undefined : true}
-                    loading="lazy"
-                    decoding="async"
-                    key={slide}
-                  />
-                ))}
-              </div>
-              <div className="glass-float">
-                <strong>Morandi Teal</strong>
-                <span>精选素材 / 可用于封面、专题和提示词灵感</span>
-              </div>
-            </div>
-          </section>
-
-          <section className="library-section" id="library">
-            <div className="section-title">
-              <h2>古风人像库</h2>
-              <em>{gufengGallery.length}</em>
-            </div>
-            <div className="library-grid">
-              {gufengGallery.map((item) => (
-                <article className="library-item" key={item.src}>
-                  <button
-                    className="image-zoom image-preview-trigger"
-                    style={zoomStyle(item.src)}
-                    type="button"
-                    onMouseMove={moveMagnifier}
-                    onClick={() => setPreviewImage(item)}
-                    aria-label={`预览 ${item.title}，${item.tone}`}
-                  >
-                    <img
-                      src={`${gufengBase}/${item.src}`}
-                      alt={item.title}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </button>
-                  <div className="library-meta">
-                    <strong>{item.title}</strong>
-                    <span>{item.tone}</span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        </section>
-
-        <section className="proof-section" id="proof" aria-label="账号高表现内容证明">
-          <div className="section-title workflow-title">
-            <div>
-              <p className="eyebrow">04 / 内容表现</p>
-              <h2>真实发布、真实反馈、真实结果</h2>
-            </div>
-            <em>{proofCards.length}</em>
-          </div>
-          <div className="proof-grid">
-            {proofCards.map((item) => (
-              <article className="proof-card" key={item.title}>
-                <span>{item.metric}</span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-                <small>数据截取于 2026 年 7 月 · 来源：X 原推文</small>
-                <a href={item.tweetUrl} target="_blank" rel="noreferrer">
-                  查看原推文
-                </a>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="main-column" id="tools">
-          <section className="compact-hero">
-            <div>
-              <p className="eyebrow">05 / 工具与工作流</p>
-              <h1>AI 工具与工作流索引</h1>
-              <p>
-                按场景整理常用 AI 工具；已经进入本站工作流的选择会明确标记，方便快速找到可靠入口。
-              </p>
-              <p className="data-updated">工具索引更新于 2026 年 7 月</p>
-            </div>
-            <div className="hero-actions">
-              <label className="inline-search">
-                <span>⌕</span>
-                <input
-                  aria-label="搜索 AI 工具"
-                  placeholder="搜索工具、场景、模型..."
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-              </label>
-              <select
-                aria-label="价格筛选"
-                value={price}
-                onChange={(event) =>
-                  setPrice(event.target.value as PriceOption)
-                }
-              >
-                {priceOptions.map((item) => (
-                  <option value={item} key={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="排序"
-                value={sort}
-                onChange={(event) => setSort(event.target.value)}
-              >
-                <option>推荐</option>
-                <option>最新</option>
-              </select>
-            </div>
-          </section>
-
-          <aside className="evidence-legend" aria-label="工具证据等级说明">
-            <strong>证据等级</strong>
-            <span><b>亲自实测</b> 有完整操作记录</span>
-            <span><b>工作流采用</b> 出现在公开工作流</span>
-            <span><b>官方能力</b> 来自官方资料</span>
-            <span><b>待复核</b> 来源尚未完整核对</span>
-          </aside>
-
-          <nav className="tool-filter-bar" aria-label="按类型筛选工具">
-            <button
-              className={category === "全部" ? "active" : ""}
-              type="button"
-              aria-pressed={category === "全部"}
-              onClick={() => setCategory("全部")}
-            >
-              <span>全</span>
-              <strong>全部</strong>
-            </button>
-            {categories.map((item) => (
-              <button
-                className={category === item.id ? "active" : ""}
-                type="button"
-                aria-pressed={category === item.id}
-                key={item.id}
-                onClick={() => setCategory(item.id)}
-              >
-                <span>{item.icon}</span>
-                <strong>{item.name.replace("AI ", "")}</strong>
-              </button>
-            ))}
-          </nav>
-
-          {displayedGroupedTools.map((section) => (
-            <section className="tool-section" key={section.id}>
-              <div className="section-title">
-                <h2>
-                  <span>{section.icon}</span>
-                  {section.name}
-                </h2>
-                <em>
-                  {section.tools.length <
-                  (groupedTools.find((item) => item.id === section.id)?.tools.length ?? 0)
-                    ? `精选 ${section.tools.length} / 共 ${groupedTools.find((item) => item.id === section.id)?.tools.length ?? 0}`
-                    : `共 ${section.tools.length}`}
-                </em>
-              </div>
-              <div className="tool-grid">
-                {section.tools.map((tool) => (
-                  <article className="tool-card" key={tool.id}>
-                    {tool.isNew ? <span className="new-badge">NEW</span> : null}
-                    {workflowToolNames.has(tool.name) ? (
-                      <span className="workflow-badge">工作流采用</span>
-                    ) : null}
-                    <button
-                      className={
-                        favorites.includes(tool.id)
-                          ? "info-button saved"
-                          : "info-button"
-                      }
-                      type="button"
-                      aria-label={`${favorites.includes(tool.id) ? "取消收藏" : "收藏"} ${tool.name}`}
-                      title={favorites.includes(tool.id) ? "取消收藏" : "收藏"}
-                      onClick={() => toggleFavorite(tool.id)}
-                    >
-                      {favorites.includes(tool.id) ? "★" : "☆"}
-                    </button>
-                    <div className="tool-head">
-                      <span className={`tool-logo tone-${tool.category}`}>
-                        {tool.name.slice(0, 1)}
-                      </span>
-                      <div>
-                        <h3>{tool.name}</h3>
-                        <p>{tool.tagline}</p>
-                      </div>
-                    </div>
-                    <p className="description">{tool.description}</p>
-                    {toolEvidence[tool.name] ? (
-                      <details className="tool-evidence">
-                        <summary>
-                          为什么采用
-                          <span className="evidence-tier">
-                            {toolEvidence[tool.name]?.tier}
-                          </span>
-                        </summary>
-                        <dl>
-                          <div>
-                            <dt>用于</dt>
-                            <dd>{toolEvidence[tool.name]?.workflow}</dd>
-                          </div>
-                          <div>
-                            <dt>环节</dt>
-                            <dd>{toolEvidence[tool.name]?.step}</dd>
-                          </div>
-                          <div>
-                            <dt>优势</dt>
-                            <dd>{toolEvidence[tool.name]?.strength}</dd>
-                          </div>
-                          <div>
-                            <dt>限制</dt>
-                            <dd>{toolEvidence[tool.name]?.limitation}</dd>
-                          </div>
-                        </dl>
-                        <a
-                          href={toolEvidence[tool.name]?.source}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {toolEvidence[tool.name]?.verified}记录 · 查看使用来源
-                        </a>
-                      </details>
-                    ) : null}
-                    <div className="card-actions">
-                      <a href={tool.url} target="_blank" rel="noreferrer">
-                        官网
-                      </a>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
-          ))}
-          {displayedGroupedTools.length === 0 ? (
-            <section className="empty-tools" role="status">
-              <span>没有匹配结果</span>
-              <h2>暂时没找到相关工具</h2>
-              <p>可以更换关键词，或者清除分类、价格和排序条件后重新查找。</p>
-              <button type="button" onClick={clearToolFilters}>
-                清除筛选
-              </button>
-            </section>
-          ) : null}
-          {!showAllTools && !isFocusedToolView ? (
-            <button
-              className="show-all-tools"
-              type="button"
-              onClick={() => setShowAllTools(true)}
-            >
-              查看全部 {tools.length} 个工具
-            </button>
-          ) : null}
-        </section>
-
-        <aside className="right-rail" id="assistant">
-          <section className="rail-card">
-            <div className="rail-title">
-              <strong>本站常用</strong>
-              <span>已进入工作流</span>
-            </div>
-            <ul className="rank-list">
-              {commonlyUsedTools.map((tool) => (
-                <li key={tool.id}>
-                  <button type="button" onClick={() => setQuery(tool.name)}>
-                    <span aria-hidden="true">{tool.name.slice(0, 1)}</span>
-                    <strong>{tool.name}</strong>
-                    <em>工作流采用</em>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section className="rail-card">
-            <div className="rail-title">
-              <strong>按场景找</strong>
-              <span>Quick</span>
-            </div>
-            <div className="scenario-list">
-              {scenarioShortcuts.map((item) => (
-                <button
-                  type="button"
-                  key={item.label}
-                  onClick={() => {
-                    setCategory("全部");
-                    setQuery(item.query);
-                  }}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <p>点击场景即可筛选工具，无需先想关键词。</p>
-          </section>
-          <section className="rail-card">
-            <div className="rail-title">
-              <strong>最近新增</strong>
-              <span>{newTools.length}</span>
-            </div>
-            <div className="new-list">
-              {newTools.map((tool) => (
-                <button
-                  type="button"
-                  key={tool.id}
-                  onClick={() => setQuery(tool.name)}
-                >
-                  <strong>{tool.name}</strong>
-                  <span>{tool.tagline}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-          <section className="rail-card material-card">
-            <div className="rail-title">
-              <strong>古风素材</strong>
-              <span>Library</span>
-            </div>
-            <div className="material-grid">
-              {[
-                ["gufeng-card-1.jpg", "雪景古风人像"],
-                ["gufeng-card-2.jpg", "夜景古风人像"],
-                ["gufeng-card-3.jpg", "暖调古风人像"],
-                ["gufeng-card-4.jpg", "竹林古风人像"],
-              ].map(([src, alt]) => (
-                <button
-                  className="material-zoom image-zoom image-preview-trigger"
-                  style={zoomStyle(src)}
-                  type="button"
-                  onMouseMove={moveMagnifier}
-                  onClick={() =>
-                    setPreviewImage({ src, title: alt, tone: "古风素材" })
-                  }
-                  key={src}
-                  aria-label={`预览 ${alt}，古风素材`}
-                >
-                  <img
-                    src={`${gufengBase}/${src}`}
-                    alt={alt}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </button>
-              ))}
-            </div>
-          </section>
-        </aside>
-      </div>
-
-      {previewImage ? (
-        <div
-          className="preview-backdrop"
-          role="presentation"
-          onMouseDown={() => setPreviewImage(null)}
-        >
-          <section
-            className="image-preview"
-            role="dialog"
-            aria-modal="true"
-            aria-label={previewImage.title}
-            onMouseDown={(event) => event.stopPropagation()}
-          >
-            <button
-              className="preview-close"
-              type="button"
-              aria-label="关闭预览"
-              onClick={() => setPreviewImage(null)}
-            >
-              ×
-            </button>
-            <img
-              src={`${gufengBase}/${previewImage.src}`}
-              alt={previewImage.title}
-            />
-            <div>
-              <strong>{previewImage.title}</strong>
-              <span>{previewImage.tone}</span>
-            </div>
-          </section>
-        </div>
-      ) : null}
-    </main>
-  );
+<Studio /></main>)}
+export default App;
+const hub="https://github.com/nanlis/soran-kling-action"
+const media="/films/"
+const zip=hub+"/releases/download/v1.0.1/soran-kling-action-v1.0.1.zip"
+const films=[
+ {name:["奥特曼对阵哥斯拉","Ultraman vs. Godzilla"],id:"2135739550110793829",
+ note:["从银红色的肩膀往右看。前景的手臂和远处的吊机，给这场对决标出了距离。","Follow the silver shoulder toward the cranes. That gap gives the first strike room to travel."],
+ prompt:["用我的港口首帧写 4 秒近战。镜头留在出拳者肩后，吊机保持可见。后脚推地，腰肩依次转动。第 3 秒拳头压进胸甲，甲片内陷后水雾才散开。对手退半步，护栏弯曲。只给视频正文。","Write a 4-second fight from my harbor still. Stay behind the attacker’s shoulder. Keep the cranes visible. Drive from the back foot, then rotate the hips and shoulder. At second three the chest plate dents before the mist bursts out. A half-step back bends the railing. Video prompt only."]},
+ {name:["银红巨人与三头翼兽","The Three-Headed Beast"],id:"2135930997355196560",
+ note:["盯住高架桥的消失点。三颗头同时入画时，桥面给了眼睛一条稳定的参照线。","Watch where the overpass disappears. Its edge gives the eye a fixed reference as three heads enter the frame."],
+ prompt:["基于城市首帧写 6 秒连续镜头。防守者在左，翼兽在右。前两秒只有中间的头前探，接着靠楼的头沿外墙绕行，玻璃依次落下。最后两秒防守者看见碎玻璃，转肩格挡。第三颗头对准桥面，三条颈根相连。","Write a continuous 6-second city shot. Defender left, beast right. Only the middle head lunges in the first two seconds. The next head slips along the wall, dislodging glass. In the last two seconds the defender sees the shards and turns to block. The third head watches the bridge. Keep all three necks attached."]},
+ {name:["EVA 初号机与多足巨兽","Unit-01 and the Giant"],id:"2136481854308135335",
+ note:["先看路面，再看巨兽。坦克、车道线和雨水，能让观众在几帧之内判断出巨物的尺寸。","Look down first. The tank, lane markings and rain establish scale before the creature fills the frame."],
+ prompt:["用雨天街道首帧写 5 秒低机位长镜头。镜头贴着车道线，保留前景车辆。巨兽前足落在车后，柏油下陷，水纹传到镜头前，车门弹开。左侧机体屈膝，脚底滑过一截白线才稳住。声音只保留雨、闷响和铰链声。","Write a single 5-second shot at road level in the rain. Keep the car in the foreground. A giant foot lands behind it. Asphalt sinks, ripples reach the lens and the door swings open. The machine on the left bends its knees and slides across a lane stripe before stopping. Rain, thud and hinge sounds only."]}
+]
+const sources=[
+ ["黄宗宁 / Serva","https://github.com/huangserva/ae-motion-to-ai-skill","把后期效果写成可复用指令","Reusable motion recipes"],
+ ["Arvin","https://x.com/Arvin010717/status/2132812405474500880","首帧与镜内动作","First frames and impacts"],
+ ["南鸢 / Nuyoah","https://github.com/nuyoah-ai-works/kling45-anime-director","分镜与连续性检查","Continuity checks"],
+ ["泊舟 / Behind the Page","https://behindthe.page/","出海产品案例研究","Independent web products"]
+]
+function Studio(){
+ const [lang,L]=useState(()=>Number(new URLSearchParams(location.search).get("lang")==="en"))
+ const t=(cn:string,en:string)=>lang?en:cn
+ const [i,I]=useState(()=>Math.max(0,["#film1","#film2","#film3"].indexOf(location.hash)))
+ const [q,Q]=useState("")
+ const [saved,S]=useState<number[]>(()=>{try{const a=JSON.parse(localStorage.getItem("soran-tool-favorites")||"[]");return Array.isArray(a)?a:[]}catch{return []}})
+ const [only,O]=useState(false)
+ const [copy,C]=useState("")
+ const [fail,F]=useState(false)
+ const [photo,P]=useState(-1)
+ const f=films[i]
+ const prompt="$soran-kling-action "+f.prompt[lang]
+ const list=tools.filter(a=>(!only||saved.includes(a.id))&&[a.category,a.name,a.description,a.tagline,...a.tags].join(" ").toLowerCase().includes(q.trim().toLowerCase()))
+ const notes=[...workflows,...proofCards]
+ const titles=["Seedance 2.0 workflow","Open Design + Codex","From idea to publishing","AI character production","KFC cover study","Editable PSD layers","OpenViking / OpenClaw"]
+ const brief=t("你好 Soran，我想合作的项目是___。参考作品《"+f.name[0]+"》。发布平台___，时长与画幅___，交付日期___，预算范围___，已有素材及授权范围___。","Hi Soran, my project is ___. Reference: "+f.name[1]+". Platform ___, duration and aspect ratio ___, deadline ___, budget range ___, assets and usage rights ___.")
+ async function put(s:string){try{await navigator.clipboard.writeText(s);C(s)}catch{window.prompt(t("请复制","Copy"),s)}}
+ useEffect(()=>{function jump(){const m=location.hash.match(/^#film([123])$/);if(m){I(Number(m[1])-1);F(false);document.getElementById("cases")?.scrollIntoView()}}
+ jump();window.addEventListener("hashchange",jump);return()=>window.removeEventListener("hashchange",jump)},[])
+ useEffect(()=>{if(photo>=0)(document.getElementById("lightbox") as HTMLDialogElement)?.showModal()},[photo])
+ return <div className="studio27" lang={lang?"en":"zh-CN"} id="top">
+ <nav><a className="sig" href="#top">Soran<span>.</span></a>
+ <a href="#cases">{t("放映室","Films")}</a><a href="#skill">Skill</a><a href="#visual-lab">{t("画廊","Art")}</a><a href="#tools">{t("工具","Tools")}</a><a href="#contact">{t("合作","Brief")}</a>
+ <button onClick={()=>{const u=new URL(location.href);if(lang)u.searchParams.delete("lang");else u.searchParams.set("lang","en");history.replaceState(null,"",u);L(1-lang)}}>{t("EN","中文")}</button></nav>
+ <section id="cases">
+ <small>01　/　SORAN SCREENING ROOM</small>
+ <h2>{t("一场打斗，三个镜头问题。","Three fights, three camera problems.")}</h2>
+ <div className="screen">
+ <div><video key={i} controls playsInline preload="none" poster={media+(i+1)+".jpg"} src={media+(i+1)+".mp4"} aria-label={f.name[lang]} onError={(e)=>{const v=e.currentTarget;if(v.src.startsWith(location.origin+"/films/")){v.src="https://nanlis.github.io/soran-kling-action/"+(i+1)+".mp4";v.play().catch(()=>{})}else F(true)}}/>
+ {fail&&<p>{t("视频加载失败，请使用下方下载或原帖链接。","Playback failed. Try the download or original post below.")}</p>}
+ <div className="links"><span>0{i+1} / 03　·　00:45</span><a href={"https://x.com/i/status/"+f.id}>{t("X 原帖","X post")} ↗</a><a href={hub+"/releases/download/v1.0.1/"+(i+1)+".mp4"}>MP4 ↓</a></div></div>
+ <aside>{films.map((v,k)=><button key={v.id} aria-pressed={i===k} onClick={()=>{flushSync(()=>{I(k);F(false)});document.querySelector<HTMLVideoElement>("#cases video")?.play().catch(()=>{});history.replaceState(null,"","#film"+(k+1))}}><img alt="" loading="lazy" src={media+(k+1)+".jpg"}/><span><small>0{k+1}　/　{[["冲击","视线","尺度"],["Impact","Focus","Scale"]][lang][k]}</small>{v.name[lang]}</span></button>)}
+ <p>{f.note[lang]}</p></aside></div>
+ </section>
+ <section id="skill">
+ <small>02　/　KLING 4.5　·　v1.0.1</small>
+ <div className="pair"><div><h2>{t("可灵动作导演","Kling Action Director")}</h2>
+ <p>{t("给一张起始图和一个动作，得到分镜、受力过程与声音建议。换一部片，对应练习也会跟着换。","Turn a still and an action into shot timing, physical reactions and sound cues. Select a film to change the exercise.")}</p>
+ <div className="buttons"><a href={zip}>{t("免费下载 Skill","Download free")} ↓</a><a href={hub}>GitHub ↗</a></div>
+ <details><summary>{t("怎么安装和使用？","Install and use")}</summary><p>{t("解压后将 soran-kling-action 文件夹放进用户主目录下的 .agents/skills/，重新打开 Codex 并选择该技能。附上首帧，粘贴练习，按自己的素材改写。生成视频需另用可灵。","Unzip into ~/.agents/skills/soran-kling-action/ with SKILL.md directly inside. Restart Codex, select the skill, attach your image and paste the exercise. Render separately in Kling.")}</p></details></div>
+ <article><small>{t("改写练习 · 非原始生成词","NEW EXERCISE")}　/　0{i+1}</small><h3>{f.name[lang]}</h3><p>{prompt}</p><button onClick={()=>put(prompt)}>{copy===prompt?t("已复制 ✓","Copied ✓"):t("复制练习提示词","Copy prompt")}</button></article></div>
+ </section>
+ <section id="visual-lab"><small>03　/　FRAME STUDIES</small><h2>{t("光落在人物身上","Studies in light")}</h2>
+ <div className="gallery">{gufengGallery.map((v,k)=><button key={v.src} onClick={()=>P(k)}><img loading="lazy" src={"/gufeng/"+v.src} alt={v.title}/><span>0{k+1}　{lang?["Rain","Desk","Bamboo","Moon","Corridor","Garden","Steps","Snow"][k]:v.title}</span></button>)}</div>
+ <dialog id="lightbox" onClose={()=>P(-1)} onClick={e=>e.currentTarget.close()}>{photo>=0&&<><img src={"/gufeng/"+gufengGallery[photo].src} alt={gufengGallery[photo].title}/><button>{t("关闭","Close")} ×</button></>}</dialog>
+ </section>
+ <section id="proof"><small>04　/　FIELD NOTES</small><h2>{t("工作流笔记","Workflow notes")}</h2>
+ <div className="pair"><div><h3>{t("我的实操记录","From my desk")}</h3>{notes.map((n,k)=><a className="row27" key={n.tweetUrl} href={n.tweetUrl}>{lang?titles[k]:n.title} <span>↗</span></a>)}</div>
+ <div><h3>{t("我在向谁学习","Further reading")}</h3>{sources.map(([name,url,cn,en])=><a className="row27" key={url} href={url}>{name}<span>{t(cn,en)} ↗</span></a>)}
+ <a className="row27" href="https://x.com/servasyy_ai/status/2034078130919665749">Serva / X <span>{t("Agent 记忆复盘","Agent memory review")} ↗</span></a></div></div></section>
+ <section id="tools"><small>05　/　TOOL INDEX</small><h2>{t("创作工具库","Creator tools")}</h2>
+ <div className="search27"><input type="search" aria-label={t("搜索工具","Search tools")} placeholder={t("搜索工具名、用途、标签","Search by name or category")} value={q} onChange={e=>Q(e.target.value)}/><button aria-pressed={only} onClick={()=>O(!only)}>{only?"★":"☆"} {t("收藏","Saved")} · {saved.length}</button></div>
+ <div className="tools27">{list.map(a=><div key={a.id}><a href={a.url}>{a.name} ↗<small>{lang?a.category:a.tagline}</small></a><button aria-label={t("收藏 ","Save ")+a.name} aria-pressed={saved.includes(a.id)} onClick={()=>{const v=saved.includes(a.id)?saved.filter(x=>x!==a.id):[...saved,a.id];S(v);try{localStorage.setItem("soran-tool-favorites",JSON.stringify(v))}catch{}}}>{saved.includes(a.id)?"★":"☆"}</button></div>)}</div>
+ {!list.length&&<button onClick={()=>{Q("");O(false)}}>{t("没有匹配项 · 查看全部","No results · Show all")}</button>}</section>
+ <section id="contact"><small>06　/　CONTACT</small><div className="pair"><div><h2>{t("一起拍一条片。","Let’s make a film.")}</h2><p>{t("品牌短片、AI 工具演示、创作流程合作。复制合作提纲，填好后在 X 联系我。","Brand films, tool demos and workflow collaborations. Copy the brief, fill it in and reach me on X.")}</p><a href="https://x.com/Soranlan">@Soranlan ↗</a></div>
+ <article><p>{brief}</p><button onClick={()=>put(brief)}>{copy===brief?t("已复制 ✓","Copied ✓"):t("复制合作提纲","Copy brief")}</button></article></div></section>
+ <footer>Soran　/　AI Workflow Lab <a href="#top">↑ {t("回到目录","Back to menu")}</a></footer>
+ </div>
 }
 
-export default App;
+

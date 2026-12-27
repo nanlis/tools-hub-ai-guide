@@ -2846,3 +2846,71 @@ h1 {
     left: 10px;
   }
 }
+
+/* Film archive — all rules scoped below the existing cinema opener. */
+.studio27{--sea:#155548;--line:#cbd4cc;--paper:#f5f5ed;background:var(--paper);color:#172c26;font:16px/1.65 system-ui,sans-serif;scroll-margin-top:-146px}
+.studio27 :is(section,nav,footer){width:min(90%,1280px);margin:auto}
+.studio27 section{padding:clamp(48px,6vw,90px) 0;border-top:1px solid var(--line);scroll-margin-top:-66px}
+.studio27 :is(nav,footer,.links,.buttons,.search27,.row27,.tools27>div){display:flex;align-items:center;gap:18px}
+.studio27 nav{position:sticky;z-index:10;top:0;background:var(--paper);box-shadow:0 0 0 10vw var(--paper);clip-path:inset(0 -10vw);padding:16px 0;font-size:14px;font-weight:600}
+.studio27 a{color:var(--sea);text-decoration:none}
+.studio27 a:hover{text-decoration:underline;text-underline-offset:5px}
+.studio27 .sig{margin-right:auto;color:#102e26;font:bold 29px Georgia;letter-spacing:-1px}
+.studio27 .sig span{color:#c34c22}
+.studio27 small{display:block;font:600 12px/1.6 ui-monospace,monospace;letter-spacing:1.3px;color:var(--sea)}
+.studio27 h2{font:600 clamp(30px,4vw,56px)/1.22 Georgia,"Songti SC","SimSun",serif;letter-spacing:-.035em;margin:15px 0 32px;text-wrap:balance}
+.studio27 h3{font-size:21px;line-height:1.35;margin:12px 0 18px}
+.studio27 p{line-height:1.85;margin:12px 0 20px;color:#40564d}
+.studio27 button,.studio27 input{border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--sea);padding:10px 16px;font:inherit;cursor:pointer;height:auto}
+.studio27 button:hover,.studio27 button[aria-pressed=true],.studio27 .buttons a:first-child{color:white;background:var(--sea);border-color:var(--sea)}
+.studio27 nav button{padding:5px 10px}
+.studio27 .screen,.studio27 .pair{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(290px,1fr);gap:clamp(24px,3vw,56px)}
+.studio27 video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#08110f;border-radius:6px}
+.studio27 aside button{display:flex;width:100%;align-items:center;gap:14px;text-align:left;padding:9px;margin:0 0 9px;font-weight:600;line-height:1.4}
+.studio27 aside img{width:33%;aspect-ratio:16/9;object-fit:cover;border-radius:3px}
+.studio27 aside small{color:inherit;margin-bottom:5px;font-size:11px}
+.studio27 aside p{margin:20px 0 0;font-size:15px}
+.studio27 .links{font:13px/1.6 monospace;margin-top:15px}
+.studio27 .links span{margin-right:auto}
+.studio27 .pair{grid-template-columns:1fr 1.18fr;gap:6vw}
+.studio27 article{background:#e4ebe1;padding:clamp(20px,3vw,42px);border-radius:7px;overflow-wrap:anywhere;align-self:start}
+.studio27 article p{margin-top:0}
+.studio27 .buttons a:first-child{padding:12px 20px;border-radius:5px}
+.studio27 details{margin-top:24px;overflow-wrap:anywhere}
+.studio27 summary{cursor:pointer}
+.studio27 .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 14px}
+.studio27 .gallery button{border:none;text-align:left;padding:0;font-size:14px;overflow:hidden}
+.studio27 .gallery span{display:block;padding:8px}
+.studio27 .gallery img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.studio27 dialog{padding:0;border:none;background:#091a14}
+.studio27 dialog::backdrop{background:#031210e6}
+.studio27 dialog img{max-height:85dvh;max-width:90vw;display:block}
+.studio27 dialog button{position:absolute;top:10px;right:10px;background:#102e26;color:white}
+.studio27 .row27,.studio27 footer{justify-content:space-between;border-top:1px solid var(--line);padding:15px 0}
+.studio27 .row27 span{font-size:13px;text-align:right}
+.studio27 .search27 input{flex:1;min-width:0;cursor:text}
+.studio27 .tools27{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:22px}
+.studio27 .tools27>div{justify-content:space-between;border-bottom:1px solid var(--line);padding:14px 0}
+.studio27 .tools27 a{font-weight:600;overflow-wrap:anywhere}
+.studio27 .tools27 small{letter-spacing:0;color:#56665f;font:13px/1.6 system-ui}
+.studio27 .tools27 button{padding:6px 11px}
+.studio27 footer{padding:28px 0;font-size:14px}
+@media(max-width:900px){
+.studio27 .screen,.studio27 .pair{grid-template-columns:minmax(0,1fr)}
+.studio27 .tools27,.studio27 .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio27 aside{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.studio27 aside p{grid-column:1/-1;margin:4px 0}
+.studio27 aside button{display:block;font-size:13px;padding:6px;margin:0}
+.studio27 aside img{width:100%;margin-bottom:6px}
+.studio27 aside small{letter-spacing:0}
+}
+@media(max-width:620px){
+.studio27 nav{gap:0;justify-content:space-between;font-size:12px}
+.studio27 .sig{font-size:21px;margin:0}
+.studio27 nav button{padding:5px}
+.studio27 .links{font-size:12px;gap:10px}
+.studio27 .tools27{grid-template-columns:1fr}
+.studio27 .search27{gap:6px}
+.studio27 .search27 button{padding-inline:9px}
+.studio27 .row27{font-size:14px}
+}
