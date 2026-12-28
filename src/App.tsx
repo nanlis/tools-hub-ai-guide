@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import {flushSync} from "react-dom";
 
@@ -670,6 +670,96 @@ const sources=[
  ["南鸢 / Nuyoah","https://github.com/nuyoah-ai-works/kling45-anime-director","分镜与连续性检查","Continuity checks"],
  ["泊舟 / Behind the Page","https://behindthe.page/","出海产品案例研究","Independent web products"]
 ]
+const contents = [
+  ["cases", "放映室", "Films"],
+  ["skill", "Skill", "Skill"],
+  ["visual-lab", "画廊", "Art"],
+  ["proof", "笔记", "Notes"],
+  ["tools", "工具", "Tools"],
+  ["contact", "合作", "Brief"],
+] as const
+
+function SwordMark() {
+  return <img className="sword-mark" src="/brand/soran-sword.svg" width="185" height="91" alt="SoraN" />
+}
+
+function StudioNav({english, onLanguage}: {english: boolean; onLanguage: () => void}) {
+  const bar = useRef<HTMLElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const [current, setCurrent] = useState("cases")
+
+  useEffect(() => {
+    const sections = contents.map(([id]) => document.getElementById(id)!)
+    function trackSection() {
+      const line = (bar.current?.offsetHeight ?? 0) + 24
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      const visible = sections.filter(section => section.getBoundingClientRect().top <= line)
+      setCurrent(atEnd ? "contact" : visible.at(-1)?.id ?? "cases")
+    }
+    trackSection()
+    window.addEventListener("scroll", trackSection, { passive: true })
+    window.addEventListener("resize", trackSection)
+    return () => {
+      window.removeEventListener("scroll", trackSection)
+      window.removeEventListener("resize", trackSection)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    function outside(event: Event) {
+      if (!bar.current?.contains(event.target as Node)) setOpen(false)
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false)
+        trigger.current?.focus()
+      }
+    }
+    const large = matchMedia("(min-width: 761px)")
+    const close = () => setOpen(false)
+    large.addEventListener("change", close)
+    document.addEventListener("keydown", escape)
+    document.addEventListener("pointerdown", outside)
+    document.addEventListener("focusin", outside)
+    window.addEventListener("hashchange", close)
+    return () => {
+      large.removeEventListener("change", close)
+      document.removeEventListener("keydown", escape)
+      document.removeEventListener("pointerdown", outside)
+      document.removeEventListener("focusin", outside)
+      window.removeEventListener("hashchange", close)
+    }
+  }, [open])
+
+  return (
+    <nav ref={bar} aria-label={english ? "Studio sections" : "站内目录"}>
+      <div className="nav-inner">
+        <a className="signature" href="#top" onClick={() => setOpen(false)}
+           aria-label={english ? "SoraN · Back to menu" : "SoraN · 回到目录"}>
+          <SwordMark />
+          <span>AI Workflow Lab</span>
+        </a>
+        <button ref={trigger} type="button" className="section-toggle"
+                aria-expanded={open} aria-controls="studio-links"
+                onClick={() => setOpen(!open)}>
+          {english ? "Menu" : "目录"}<span aria-hidden="true" />
+        </button>
+        <div className="studio-links" id="studio-links" data-open={open}>
+          {contents.map(([id, cn, en]) =>
+            <a key={id} href={"#" + id} aria-current={current === id ? "location" : undefined}
+               onClick={() => setOpen(false)}>{english ? en : cn}</a>)}
+        </div>
+        <button className="language" type="button" onClick={() => {setOpen(false); onLanguage()}}
+                aria-label={english ? "切换至中文" : "Switch to English"}>
+          {english ? "中文" : "EN"}
+        </button>
+      </div>
+    </nav>
+  )
+}
+
 function Studio(){
  const [lang,L]=useState(()=>Number(new URLSearchParams(location.search).get("lang")==="en"))
  const t=(cn:string,en:string)=>lang?en:cn
@@ -685,23 +775,41 @@ function Studio(){
  const list=tools.filter(a=>(!only||saved.includes(a.id))&&[a.category,a.name,a.description,a.tagline,...a.tags].join(" ").toLowerCase().includes(q.trim().toLowerCase()))
  const notes=[...workflows,...proofCards]
  const titles=["Seedance 2.0 workflow","Open Design + Codex","From idea to publishing","AI character production","KFC cover study","Editable PSD layers","OpenViking / OpenClaw"]
- const brief=t("你好 Soran，我想合作的项目是___。参考作品《"+f.name[0]+"》。发布平台___，时长与画幅___，交付日期___，预算范围___，已有素材及授权范围___。","Hi Soran, my project is ___. Reference: "+f.name[1]+". Platform ___, duration and aspect ratio ___, deadline ___, budget range ___, assets and usage rights ___.")
+ const brief=t("你好 SoraN，我想合作的项目是___。参考作品《"+f.name[0]+"》。发布平台___，时长与画幅___，交付日期___，预算范围___，已有素材及授权范围___。","Hi SoraN, my project is ___. Reference: "+f.name[1]+". Platform ___, duration and aspect ratio ___, deadline ___, budget range ___, assets and usage rights ___.")
  async function put(s:string){try{await navigator.clipboard.writeText(s);C(s)}catch{window.prompt(t("请复制","Copy"),s)}}
- useEffect(()=>{function jump(){const m=location.hash.match(/^#film([123])$/);if(m){I(Number(m[1])-1);F(false);document.getElementById("cases")?.scrollIntoView()}}
- jump();window.addEventListener("hashchange",jump);return()=>window.removeEventListener("hashchange",jump)},[])
+ useEffect(() => {
+   function jump() {
+     const id = location.hash.slice(1)
+     const film = /^film([123])$/.exec(id)
+     if (film) {
+       I(Number(film[1]) - 1)
+       F(false)
+       document.getElementById("cases")?.scrollIntoView()
+     } else if (id === "top" || contents.some(([key]) => key === id)) {
+       document.getElementById(id)?.scrollIntoView()
+     }
+   }
+   jump()
+   window.addEventListener("hashchange", jump)
+   return () => window.removeEventListener("hashchange", jump)
+ }, [])
  useEffect(()=>{if(photo>=0)(document.getElementById("lightbox") as HTMLDialogElement)?.showModal()},[photo])
  return <div className="studio27" lang={lang?"en":"zh-CN"} id="top">
- <nav><a className="sig" href="#top">Soran<span>.</span></a>
- <a href="#cases">{t("放映室","Films")}</a><a href="#skill">Skill</a><a href="#visual-lab">{t("画廊","Art")}</a><a href="#tools">{t("工具","Tools")}</a><a href="#contact">{t("合作","Brief")}</a>
- <button onClick={()=>{const u=new URL(location.href);if(lang)u.searchParams.delete("lang");else u.searchParams.set("lang","en");history.replaceState(null,"",u);L(1-lang)}}>{t("EN","中文")}</button></nav>
+ <StudioNav english={Boolean(lang)} onLanguage={() => {
+   const url = new URL(location.href)
+   if (lang) url.searchParams.delete("lang")
+   else url.searchParams.set("lang", "en")
+   history.replaceState(null, "", url)
+   L(1-lang)
+ }} />
  <section id="cases">
- <small>01　/　SORAN SCREENING ROOM</small>
- <h2>{t("一场打斗，三个镜头问题。","Three fights, three camera problems.")}</h2>
+ <small>01　/　SCREENING ROOM</small>
+ <h2>{lang ? "Three fights, three camera problems." : <>一场打斗，<span>三个镜头问题。</span></>}</h2>
  <div className="screen">
  <div><video key={i} controls playsInline preload="none" poster={media+(i+1)+".jpg"} src={media+(i+1)+".mp4"} aria-label={f.name[lang]} onError={(e)=>{const v=e.currentTarget;if(v.src.startsWith(location.origin+"/films/")){v.src="https://nanlis.github.io/soran-kling-action/"+(i+1)+".mp4";v.play().catch(()=>{})}else F(true)}}/>
  {fail&&<p>{t("视频加载失败，请使用下方下载或原帖链接。","Playback failed. Try the download or original post below.")}</p>}
  <div className="links"><span>0{i+1} / 03　·　00:45</span><a href={"https://x.com/i/status/"+f.id}>{t("X 原帖","X post")} ↗</a><a href={hub+"/releases/download/v1.0.1/"+(i+1)+".mp4"}>MP4 ↓</a></div></div>
- <aside>{films.map((v,k)=><button key={v.id} aria-pressed={i===k} onClick={()=>{flushSync(()=>{I(k);F(false)});document.querySelector<HTMLVideoElement>("#cases video")?.play().catch(()=>{});history.replaceState(null,"","#film"+(k+1))}}><img alt="" loading="lazy" src={media+(k+1)+".jpg"}/><span><small>0{k+1}　/　{[["冲击","视线","尺度"],["Impact","Focus","Scale"]][lang][k]}</small>{v.name[lang]}</span></button>)}
+ <aside>{films.map((v,k)=><button key={v.id} aria-pressed={i===k} onClick={()=>{flushSync(()=>{I(k);F(false)});document.querySelector<HTMLVideoElement>("#cases video")?.play().catch(()=>{});history.replaceState(null,"","#film"+(k+1))}}><img alt="" loading="lazy" src={media+(k+1)+".jpg"}/><span><small>0{k+1}　/　{[["冲击","视线","尺度"],["Impact","Focus","Scale"]][lang][k]}</small>{lang ? v.name[1] : v.name[0].split(/(?=对阵|与)/).map(part => <span className="title-part" key={part}>{part}</span>)}</span></button>)}
  <p>{f.note[lang]}</p></aside></div>
  </section>
  <section id="skill">
@@ -726,7 +834,13 @@ function Studio(){
  {!list.length&&<button onClick={()=>{Q("");O(false)}}>{t("没有匹配项 · 查看全部","No results · Show all")}</button>}</section>
  <section id="contact"><small>06　/　CONTACT</small><div className="pair"><div><h2>{t("一起拍一条片。","Let’s make a film.")}</h2><p>{t("品牌短片、AI 工具演示、创作流程合作。复制合作提纲，填好后在 X 联系我。","Brand films, tool demos and workflow collaborations. Copy the brief, fill it in and reach me on X.")}</p><a href="https://x.com/Soranlan">@Soranlan ↗</a></div>
  <article><p>{brief}</p><button onClick={()=>put(brief)}>{copy===brief?t("已复制 ✓","Copied ✓"):t("复制合作提纲","Copy brief")}</button></article></div></section>
- <footer>Soran　/　AI Workflow Lab <a href="#top">↑ {t("回到目录","Back to menu")}</a></footer>
+ <footer>
+   <div className="signoff">
+     <SwordMark />
+     <span>{t("保持好奇，持续创造。","Stay curious. Keep creating.")}</span>
+   </div>
+   <a href="#top">↑ {t("回到目录","Back to menu")}</a>
+ </footer>
  </div>
 }
 
